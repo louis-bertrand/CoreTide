@@ -231,8 +231,10 @@ def connect_splunk(
         os.environ["TIDE_SPLUNK_PLUGIN_ALLOW_HTTP_ERRORS"] = "True"
         log("INFO", "HTTP Errors will be returned with error code 19", "Ensure to handle them appropriately")
         
-    # Setting this signal over environment variables to workaround how the handler function is passed 
-    os.environ["TIDE_SPLUNK_SSL_ENABLED"] = "True"
+    # Setting this signal over environment variables to workaround how the handler function is passed
+    # Honor the ssl_enabled flag (from the system config `ssl` setting) so instances
+    # with self-signed certificates can disable certificate verification.
+    os.environ["TIDE_SPLUNK_SSL_ENABLED"] = "True" if ssl_enabled else ""
     
     service = client.connect(
         handler=custom_request_handler,
